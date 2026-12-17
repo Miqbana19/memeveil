@@ -1,0 +1,45 @@
+{
+ "fetchedAt": "2026-12-17T23:20:33.916473+00:00",
+ "tokens": [
+  {
+   "name": "善绵绵",
+   "symbol": "POPMARTB",
+   "tokenAddress": "0x846f316080a9f80f53e1131b5bbad9d00a7bffff",
+   "progress": 0.5086210389,
+   "holders": 1,
+   "status": "PUBLISH"
+  },
+  {
+   "name": "星星人",
+   "symbol": "POPMARTB",
+   "tokenAddress": "0x015dbbef154fefac79f4318ed165f2196625ffff",
+   "progress": 1.0,
+   "holders": 595,
+   "status": "TRADE"
+  },
+  {
+   "name": "FOURMEME",
+   "symbol": "BNB",
+   "tokenAddress": "0x88d10602b22f49245f0147efd7bfd1dacce14444",
+   "progress": 0.03019698,
+   "holders": 0,
+   "status": "PUBLISH"
+  },
+  {
+   "name": "XQYY",
+   "symbol": "BNB",
+   "tokenAddress": "0x79da8e49da3c4068c633404947e56c7151ed4444",
+   "progress": 0.8646533148,
+   "holders": 26,
+   "status": "PUBLISH"
+  },
+  {
+   "name": "善绵绵",
+   "symbol": "FXIon",
+   "tokenAddress": "0x72cf4057aeebcf1af0d9dec0b44e5436864cffff",
+   "progress": 0.0247857909,
+   "holders": 0,
+   "status": "PUBLISH"
+  }
+ ]
+}

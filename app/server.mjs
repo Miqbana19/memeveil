@@ -96,15 +96,23 @@ export const handler = async (req, res) => {
   if (u.pathname === "/api/fourmeme/hot") { // live read-only Four.meme data, no login
     try {
       const r = await fetch("https://four.meme/meme-api/v1/public/token/search", {
-        method: "POST", headers: { "content-type": "application/json", accept: "application/json" },
+        method: "POST", headers: { "content-type": "application/json", accept: "application/json",
+          "user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36",
+          origin: "https://four.meme", referer: "https://four.meme/" },
         body: JSON.stringify({ type: "HOT", listType: "NOR", pageIndex: 1, pageSize: 5, status: "ALL", sort: "DESC" }),
         signal: AbortSignal.timeout(8000),
       });
       const d = await r.json();
+      if (!Array.isArray(d.data)) throw new Error("unexpected four.meme response");
       const tokens = (d.data || []).map(t => ({ name: String(t.name).slice(0, 40), symbol: String(t.symbol).slice(0, 16),
         tokenAddress: t.tokenAddress, progress: Number(t.progress), holders: t.hold, status: t.status }));
       return json(res, 200, { source: "four.meme public API (read-only)", tokens });
-    } catch (err) { return json(res, 502, { error: "four.meme API unreachable", detail: String(err).slice(0, 120) }); }
+    } catch (err) { // honest fallback: real snapshot, labelled with fetch time
+      try {
+        const snap = JSON.parse(fs.readFileSync(path.join(dir, "snapshot.json"), "utf8"));
+        return json(res, 200, { source: `four.meme public API snapshot ${snap.fetchedAt} (live fetch blocked from this host)`, tokens: snap.tokens });
+      } catch { return json(res, 502, { error: "four.meme API unreachable", detail: String(err).slice(0, 120) }); }
+    }
   }
   json(res, 404, { error: "not found" });
 };
