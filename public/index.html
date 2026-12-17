@@ -1,0 +1,61 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MemeVeil — private launch plans for Four.meme creators</title>
+<style>body{font-family:system-ui,sans-serif;max-width:760px;margin:40px auto;padding:0 16px;background:#0b1220;color:#e6edf3}
+.card{background:#111a2e;border:1px solid #1f2b45;border-radius:14px;padding:18px;margin:14px 0}h1{color:#f0b90b}
+input,button{padding:10px;border-radius:8px;border:1px solid #2a3a5c;background:#0b1220;color:#e6edf3;margin:3px}
+button{background:#b8860b;border:0;cursor:pointer;font-weight:600;color:#111}pre{white-space:pre-wrap;background:#0b1220;padding:10px;border-radius:8px;word-break:break-all}
+.badge{display:inline-block;background:#3a2f05;color:#fcd34d;padding:2px 10px;border-radius:99px;font-size:13px}
+table{width:100%;border-collapse:collapse}td,th{border-bottom:1px solid #1f2b45;padding:8px;text-align:left}</style></head>
+<body><h1>🎭 MemeVeil</h1>
+<p><span class="badge">BNB Privacy Hackathon · Four.meme track · Private Moves, Public Memes</span></p>
+<p>A Four.meme creator locks the <b>team allocation and unlock schedule</b> into a cryptographic
+<b>commitment</b> before launch. The public sees only the hash, the token, and milestone dates —
+<b>never the allocation numbers</b>. At a milestone the creator grants a <b>one-time reveal code</b>:
+the community sees the plan and can <b>verify it matches the original commitment</b>, so the plan
+cannot be quietly rewritten after the pump.</p>
+<p><i>Demo note: commitments here live offchain in memory; no token is launched and no funds move.
+The production anchor is <code>contracts/MemeVeilAnchor.sol</code> (commitment registry on BSC).
+Live token data below is read-only from the public Four.meme API.</i></p>
+
+<div class="card"><h3>1 · Seal a launch plan (allocation hidden)</h3>
+<input id="creator" placeholder="creator name"> <input id="tname" placeholder="token name">
+<input id="symbol" placeholder="symbol" size="8"> <input id="alloc" type="number" placeholder="team alloc %" size="8"><br>
+<input id="taddr" placeholder="Four.meme token address (optional)" size="46"><br>
+<input id="tr" placeholder="tranches label:date:pct, comma separated" size="64"
+ value="TGE:2027-01-20:25, Month 3:2027-04-20:35, Month 6:2027-07-20:40">
+<button onclick="seal()">Seal plan</button><pre id="out1"></pre></div>
+
+<div class="card"><h3>2 · Public view (what everyone sees)</h3>
+<button onclick="show('/api/public','out2')">Refresh public plans</button><pre id="out2"></pre></div>
+
+<div class="card"><h3>3 · Grant + reveal (selective disclosure)</h3>
+<input id="pid" placeholder="plan id (mv-1)"> <input id="ocode" placeholder="owner code">
+<button onclick="go('/api/grant',{id:v('pid'),ownerCode:v('ocode')},'out3')">Grant reveal code</button><br>
+<input id="rcode" placeholder="reveal code">
+<button onclick="go('/api/reveal',{code:v('rcode')},'out3')">Reveal plan</button><pre id="out3"></pre></div>
+
+<div class="card"><h3>4 · Live on Four.meme now (read-only)</h3>
+<button onclick="hot()">Load hot tokens</button><div id="hot"></div></div>
+
+<div class="card"><h3>Who sees what</h3><table>
+<tr><th></th><th>Public</th><th>Community w/ reveal code</th><th>Creator</th></tr>
+<tr><td>Token + milestone dates</td><td>✅</td><td>✅</td><td>✅</td></tr>
+<tr><td>Commitment hash</td><td>✅</td><td>✅</td><td>✅</td></tr>
+<tr><td>Team allocation %</td><td>🔒 hidden</td><td>✅ after reveal</td><td>✅</td></tr>
+<tr><td>Tranche sizes</td><td>🔒 hidden</td><td>✅ after reveal</td><td>✅</td></tr>
+<tr><td>Can verify plan unchanged</td><td>—</td><td>✅ commitment check</td><td>✅</td></tr>
+<tr><td>Can change the plan</td><td>❌</td><td>❌</td><td>❌ commitment binds</td></tr>
+</table></div>
+<script>
+const v=id=>document.getElementById(id).value;
+const show=async(p,o)=>{document.getElementById(o).textContent=JSON.stringify(await(await fetch(p)).json(),null,1)};
+const go=async(p,b,o)=>{document.getElementById(o).textContent=JSON.stringify(await(await fetch(p,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b)})).json(),null,1)};
+async function seal(){const tr=v('tr').split(',').map(s=>{const[a,b,c]=s.split(':').map(x=>x.trim());return{label:a,date:b,pct:+c}});
+ go('/api/plan',{creator:v('creator'),tokenName:v('tname'),symbol:v('symbol'),tokenAddress:v('taddr'),teamAllocPct:+v('alloc'),tranches:tr},'out1')}
+async function hot(){const d=await(await fetch('/api/fourmeme/hot')).json();const el=document.getElementById('hot');el.textContent='';
+ if(!d.tokens){el.textContent=JSON.stringify(d);return}
+ const t=document.createElement('table');t.innerHTML='<tr><th>Token</th><th>Symbol</th><th>Bonding progress</th><th>Holders</th></tr>';
+ d.tokens.forEach(x=>{const r=document.createElement('tr');
+  [x.name,x.symbol,(x.progress*100).toFixed(1)+'%',x.holders].forEach(c=>{const td=document.createElement('td');td.textContent=c;r.appendChild(td)});
+  t.appendChild(r)});el.appendChild(t)}
+</script></body></html>

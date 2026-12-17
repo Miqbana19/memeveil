@@ -1,0 +1,1 @@
+{"name":"memeveil","version":"1.0.0","type":"module","description":"MemeVeil - private launch plans for Four.meme creators (commitment + selective reveal)","scripts":{"start":"node app/server.mjs","test":"node test-app.mjs"}}
